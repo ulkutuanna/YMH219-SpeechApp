@@ -74,6 +74,7 @@
             btnOkut.TabIndex = 1;
             btnOkut.Text = "Başlat";
             btnOkut.UseVisualStyleBackColor = true;
+            btnOkut.Click += btnOkut_Click;
             // 
             // btnDurdur
             // 
@@ -83,6 +84,7 @@
             btnDurdur.TabIndex = 2;
             btnDurdur.Text = "Durdur";
             btnDurdur.UseVisualStyleBackColor = true;
+            btnDurdur.Click += btnDurdur_Click;
             // 
             // btnTemizle
             // 
@@ -92,6 +94,7 @@
             btnTemizle.TabIndex = 3;
             btnTemizle.Text = "Temizle";
             btnTemizle.UseVisualStyleBackColor = true;
+            btnTemizle.Click += btnTemizle_Click;
             // 
             // lblTTSDurum
             // 
