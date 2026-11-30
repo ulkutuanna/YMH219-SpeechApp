@@ -1,6 +1,6 @@
+using System.Globalization;
+using System.Speech.Recognition;
 using System.Speech.Synthesis;
-using Windows.Globalization;
-using Windows.Media.SpeechRecognition;
 
 namespace SpeechApp
 {
@@ -8,8 +8,10 @@ namespace SpeechApp
     {
         private SpeechSynthesizer? _sentezleyici;
 
-        private SpeechRecognizer? _taniyici;
+        private SpeechRecognitionEngine? _taniyici;
         private bool _dinliyor = false;
+        private int _sesSeviyesi = 0;
+        private string _sonTahmin = "";
 
         public Form1()
         {
@@ -40,6 +42,7 @@ namespace SpeechApp
             btnDinleDurdur.Enabled = false;
             FormClosing += Form1_FormClosing;
         }
+
 
 
         private void btnOkut_Click(object sender, EventArgs e)
@@ -100,7 +103,8 @@ namespace SpeechApp
         }
 
 
-        private async void btnDinle_Click(object sender, EventArgs e)
+
+        private void btnDinle_Click(object sender, EventArgs e)
         {
             btnDinle.Enabled = false;
             lblSTTDurum.Text = "Durum: Hazırlanıyor...";
@@ -109,23 +113,17 @@ namespace SpeechApp
             {
                 if (_taniyici == null)
                 {
-                    _taniyici = new SpeechRecognizer(new Language("tr-TR"));
-
-                    var derleme = await _taniyici.CompileConstraintsAsync();
-                    if (derleme.Status != SpeechRecognitionResultStatus.Success)
-                    {
-                        throw new Exception("Konuşma tanıma hazırlanamadı: " + derleme.Status);
-                    }
-
-                    _taniyici.ContinuousRecognitionSession.ResultGenerated += Oturum_SonucGeldi;
-                    _taniyici.ContinuousRecognitionSession.Completed += Oturum_Tamamlandi;
+                    _taniyici = TaniyiciOlustur();
                 }
 
-                await _taniyici.ContinuousRecognitionSession.StartAsync();
+                _sonTahmin = "";
+                _sesSeviyesi = 0;
+
+                _taniyici.RecognizeAsync(RecognizeMode.Multiple);
 
                 _dinliyor = true;
                 btnDinleDurdur.Enabled = true;
-                lblSTTDurum.Text = "Durum: Dinleniyor... (tr-TR)";
+                DurumGuncelle();
             }
             catch (Exception ex)
             {
@@ -137,10 +135,12 @@ namespace SpeechApp
                 lblSTTDurum.Text = "Durum: Konuşma tanıma başlatılamadı";
 
                 string aciklama;
-                if (ex.HResult == unchecked((int)0x80045509))
+                if (ex is InvalidOperationException &&
+                    ex.Message.Contains("audio", StringComparison.OrdinalIgnoreCase))
                 {
-                    aciklama = "Çevrimiçi konuşma tanıma kapalı.\n" +
-                               "Ayarlar > Gizlilik ve güvenlik > Konuşma bölümünden açın.";
+                    aciklama = "Mikrofon bulunamadı veya kullanılamıyor.\n" +
+                               "Mikrofonun takılı olduğundan ve\n" +
+                               "Ayarlar > Gizlilik ve güvenlik > Mikrofon izninin açık olduğundan emin olun.";
                 }
                 else if (ex is UnauthorizedAccessException)
                 {
@@ -149,8 +149,8 @@ namespace SpeechApp
                 }
                 else
                 {
-                    aciklama = "Mikrofona veya konuşma servisine erişilemedi.\n" +
-                               "Mikrofonun takılı ve internetin açık olduğundan emin olun.";
+                    aciklama = "Mikrofona veya konuşma tanıma motoruna erişilemedi.\n" +
+                               "Mikrofonun takılı olduğundan emin olun.";
                 }
 
                 MessageBox.Show(aciklama + "\n\nAyrıntı: " + ex.Message,
@@ -158,13 +158,39 @@ namespace SpeechApp
             }
         }
 
-        private async void btnDinleDurdur_Click(object sender, EventArgs e)
+        private SpeechRecognitionEngine TaniyiciOlustur()
+        {
+            var bilgi = SpeechRecognitionEngine.InstalledRecognizers()
+                .FirstOrDefault(r => r.Culture.Name == "en-US");
+
+            bilgi ??= SpeechRecognitionEngine.InstalledRecognizers()
+                .FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "en");
+
+            if (bilgi == null)
+            {
+                throw new InvalidOperationException(
+                    "Bu bilgisayarda İngilizce konuşma tanıma motoru yüklü değil.");
+            }
+
+            var motor = new SpeechRecognitionEngine(bilgi);
+            motor.LoadGrammar(new DictationGrammar());   
+            motor.SetInputToDefaultAudioDevice();        
+
+            motor.SpeechRecognized += Taniyici_SonucGeldi;
+            motor.SpeechHypothesized += Taniyici_Tahmin;
+            motor.AudioLevelUpdated += Taniyici_SesSeviyesi;
+            motor.RecognizeCompleted += Taniyici_Tamamlandi;
+
+            return motor;
+        }
+
+        private void btnDinleDurdur_Click(object sender, EventArgs e)
         {
             try
             {
                 if (_taniyici != null && _dinliyor)
                 {
-                    await _taniyici.ContinuousRecognitionSession.StopAsync();
+                    _taniyici.RecognizeAsyncStop();
                 }
             }
             catch { /* durdururken oluşan hatayı yok say */ }
@@ -178,34 +204,50 @@ namespace SpeechApp
             txtTaninanMetin.Clear();
         }
 
-        private void Oturum_SonucGeldi(SpeechContinuousRecognitionSession sender,
-            SpeechContinuousRecognitionResultGeneratedEventArgs args)
+        private void Taniyici_SonucGeldi(object? sender, SpeechRecognizedEventArgs e)
         {
-            if (args.Result.Confidence == SpeechRecognitionConfidence.Rejected ||
-                string.IsNullOrWhiteSpace(args.Result.Text))
-            {
-                return;
-            }
+            string metin = e.Result.Text;
+            if (string.IsNullOrWhiteSpace(metin)) return;
 
-            string metin = args.Result.Text;
             BeginInvoke(() =>
             {
                 string saat = DateTime.Now.ToString("HH:mm:ss");
                 txtTaninanMetin.AppendText($"[{saat}] {metin}{Environment.NewLine}");
+                _sonTahmin = "";
             });
         }
 
-        private void Oturum_Tamamlandi(SpeechContinuousRecognitionSession sender,
-            SpeechContinuousRecognitionCompletedEventArgs args)
+        private void Taniyici_Tahmin(object? sender, SpeechHypothesizedEventArgs e)
+        {
+            _sonTahmin = e.Result.Text;
+            BeginInvoke(DurumGuncelle);
+        }
+
+        private void Taniyici_SesSeviyesi(object? sender, AudioLevelUpdatedEventArgs e)
+        {
+            _sesSeviyesi = e.AudioLevel;
+            if (_dinliyor)
+            {
+                BeginInvoke(DurumGuncelle);
+            }
+        }
+
+        private void Taniyici_Tamamlandi(object? sender, RecognizeCompletedEventArgs e)
         {
             BeginInvoke(() =>
             {
                 ArayuzuDinlemeyeHazirla();
-                lblSTTDurum.Text = args.Status == SpeechRecognitionResultStatus.Success ||
-                                   args.Status == SpeechRecognitionResultStatus.UserCanceled
-                    ? "Durum: Durduruldu"
-                    : "Durum: Dinleme sona erdi (" + args.Status + ")";
+                lblSTTDurum.Text = e.Error != null
+                    ? "Durum: Dinleme hata ile sona erdi"
+                    : "Durum: Durduruldu";
             });
+        }
+
+        private void DurumGuncelle()
+        {
+            if (!_dinliyor) return;
+            string tahmin = string.IsNullOrEmpty(_sonTahmin) ? "" : " | " + _sonTahmin;
+            lblSTTDurum.Text = $"Durum: Dinleniyor (en-US) ses:{_sesSeviyesi}{tahmin}";
         }
 
         private void ArayuzuDinlemeyeHazirla()
@@ -220,6 +262,7 @@ namespace SpeechApp
             _sentezleyici?.SpeakAsyncCancelAll();
             _sentezleyici?.Dispose();
 
+            try { _taniyici?.RecognizeAsyncCancel(); } catch { }
             try { _taniyici?.Dispose(); } catch { }
         }
     }
