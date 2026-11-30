@@ -29,17 +29,17 @@
         private void InitializeComponent()
         {
             grpTTS = new GroupBox();
-            txtOkunacakMetin = new TextBox();
-            btnOkut = new Button();
-            btnDurdur = new Button();
-            btnTemizle = new Button();
             lblTTSDurum = new Label();
+            btnTemizle = new Button();
+            btnDurdur = new Button();
+            btnOkut = new Button();
+            txtOkunacakMetin = new TextBox();
             grpSTT = new GroupBox();
-            txtTaninanMetin = new TextBox();
-            btnDinle = new Button();
-            btnDinleDurdur = new Button();
-            btnSTTTemizle = new Button();
             lblSTTDurum = new Label();
+            btnSTTTemizle = new Button();
+            btnDinleDurdur = new Button();
+            btnDinle = new Button();
+            txtTaninanMetin = new TextBox();
             grpTTS.SuspendLayout();
             grpSTT.SuspendLayout();
             SuspendLayout();
@@ -58,33 +58,13 @@
             grpTTS.TabStop = false;
             grpTTS.Text = "Metinden Sese";
             // 
-            // txtOkunacakMetin
+            // lblTTSDurum
             // 
-            txtOkunacakMetin.Location = new Point(15, 30);
-            txtOkunacakMetin.Multiline = true;
-            txtOkunacakMetin.Name = "txtOkunacakMetin";
-            txtOkunacakMetin.Size = new Size(400, 340);
-            txtOkunacakMetin.TabIndex = 0;
-            // 
-            // btnOkut
-            // 
-            btnOkut.Location = new Point(15, 385);
-            btnOkut.Name = "btnOkut";
-            btnOkut.Size = new Size(120, 40);
-            btnOkut.TabIndex = 1;
-            btnOkut.Text = "Başlat";
-            btnOkut.UseVisualStyleBackColor = true;
-            btnOkut.Click += btnOkut_Click;
-            // 
-            // btnDurdur
-            // 
-            btnDurdur.Location = new Point(145, 385);
-            btnDurdur.Name = "btnDurdur";
-            btnDurdur.Size = new Size(120, 40);
-            btnDurdur.TabIndex = 2;
-            btnDurdur.Text = "Durdur";
-            btnDurdur.UseVisualStyleBackColor = true;
-            btnDurdur.Click += btnDurdur_Click;
+            lblTTSDurum.Location = new Point(15, 440);
+            lblTTSDurum.Name = "lblTTSDurum";
+            lblTTSDurum.Size = new Size(400, 23);
+            lblTTSDurum.TabIndex = 4;
+            lblTTSDurum.Text = "Durum: Hazır";
             // 
             // btnTemizle
             // 
@@ -96,13 +76,33 @@
             btnTemizle.UseVisualStyleBackColor = true;
             btnTemizle.Click += btnTemizle_Click;
             // 
-            // lblTTSDurum
+            // btnDurdur
             // 
-            lblTTSDurum.Location = new Point(15, 440);
-            lblTTSDurum.Name = "lblTTSDurum";
-            lblTTSDurum.Size = new Size(400, 23);
-            lblTTSDurum.TabIndex = 4;
-            lblTTSDurum.Text = "Durum: Hazır";
+            btnDurdur.Location = new Point(145, 385);
+            btnDurdur.Name = "btnDurdur";
+            btnDurdur.Size = new Size(120, 40);
+            btnDurdur.TabIndex = 2;
+            btnDurdur.Text = "Durdur";
+            btnDurdur.UseVisualStyleBackColor = true;
+            btnDurdur.Click += btnDurdur_Click;
+            // 
+            // btnOkut
+            // 
+            btnOkut.Location = new Point(15, 385);
+            btnOkut.Name = "btnOkut";
+            btnOkut.Size = new Size(120, 40);
+            btnOkut.TabIndex = 1;
+            btnOkut.Text = "Başlat";
+            btnOkut.UseVisualStyleBackColor = true;
+            btnOkut.Click += btnOkut_Click;
+            // 
+            // txtOkunacakMetin
+            // 
+            txtOkunacakMetin.Location = new Point(15, 30);
+            txtOkunacakMetin.Multiline = true;
+            txtOkunacakMetin.Name = "txtOkunacakMetin";
+            txtOkunacakMetin.Size = new Size(400, 340);
+            txtOkunacakMetin.TabIndex = 0;
             // 
             // grpSTT
             // 
@@ -118,31 +118,13 @@
             grpSTT.TabStop = false;
             grpSTT.Text = "Sesten Metne";
             // 
-            // txtTaninanMetin
+            // lblSTTDurum
             // 
-            txtTaninanMetin.Location = new Point(15, 30);
-            txtTaninanMetin.Multiline = true;
-            txtTaninanMetin.Name = "txtTaninanMetin";
-            txtTaninanMetin.Size = new Size(380, 340);
-            txtTaninanMetin.TabIndex = 0;
-            // 
-            // btnDinle
-            // 
-            btnDinle.Location = new Point(15, 385);
-            btnDinle.Name = "btnDinle";
-            btnDinle.Size = new Size(140, 40);
-            btnDinle.TabIndex = 1;
-            btnDinle.Text = "Dinlemeyi Başlat";
-            btnDinle.UseVisualStyleBackColor = true;
-            // 
-            // btnDinleDurdur
-            // 
-            btnDinleDurdur.Location = new Point(165, 385);
-            btnDinleDurdur.Name = "btnDinleDurdur";
-            btnDinleDurdur.Size = new Size(110, 40);
-            btnDinleDurdur.TabIndex = 2;
-            btnDinleDurdur.Text = "Durdur";
-            btnDinleDurdur.UseVisualStyleBackColor = true;
+            lblSTTDurum.Location = new Point(15, 440);
+            lblSTTDurum.Name = "lblSTTDurum";
+            lblSTTDurum.Size = new Size(380, 23);
+            lblSTTDurum.TabIndex = 4;
+            lblSTTDurum.Text = "Durum: Hazır";
             // 
             // btnSTTTemizle
             // 
@@ -152,14 +134,35 @@
             btnSTTTemizle.TabIndex = 3;
             btnSTTTemizle.Text = "Temizle";
             btnSTTTemizle.UseVisualStyleBackColor = true;
+            btnSTTTemizle.Click += btnSTTTemizle_Click;
             // 
-            // lblSTTDurum
+            // btnDinleDurdur
             // 
-            lblSTTDurum.Location = new Point(15, 440);
-            lblSTTDurum.Name = "lblSTTDurum";
-            lblSTTDurum.Size = new Size(380, 23);
-            lblSTTDurum.TabIndex = 4;
-            lblSTTDurum.Text = "Durum: Hazır";
+            btnDinleDurdur.Location = new Point(165, 385);
+            btnDinleDurdur.Name = "btnDinleDurdur";
+            btnDinleDurdur.Size = new Size(110, 40);
+            btnDinleDurdur.TabIndex = 2;
+            btnDinleDurdur.Text = "Durdur";
+            btnDinleDurdur.UseVisualStyleBackColor = true;
+            btnDinleDurdur.Click += btnDinleDurdur_Click;
+            // 
+            // btnDinle
+            // 
+            btnDinle.Location = new Point(15, 385);
+            btnDinle.Name = "btnDinle";
+            btnDinle.Size = new Size(140, 40);
+            btnDinle.TabIndex = 1;
+            btnDinle.Text = "Dinlemeyi Başlat";
+            btnDinle.UseVisualStyleBackColor = true;
+            btnDinle.Click += btnDinle_Click;
+            // 
+            // txtTaninanMetin
+            // 
+            txtTaninanMetin.Location = new Point(15, 30);
+            txtTaninanMetin.Multiline = true;
+            txtTaninanMetin.Name = "txtTaninanMetin";
+            txtTaninanMetin.Size = new Size(380, 340);
+            txtTaninanMetin.TabIndex = 0;
             // 
             // Form1
             // 
